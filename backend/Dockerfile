@@ -21,9 +21,13 @@ RUN pip install --no-cache-dir -r requirements.txt
 
 COPY . /app/
 
+# Make entrypoint executable
+RUN chmod +x entrypoint.sh
+
 # Collect static files at build time
 RUN python manage.py collectstatic --noinput 2>/dev/null || true
 
 EXPOSE 8000
 
-CMD ["gunicorn", "--bind", "0.0.0.0:8000", "--workers", "4", "--timeout", "120", "config.wsgi:application"]
+# Use entrypoint that auto-runs migrations + seed
+CMD ["./entrypoint.sh"]
